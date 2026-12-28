@@ -1,7 +1,7 @@
 name: Mobile layout QA (staging only)
 on:
   push:
-    branches: ['kl/mobile-layout-20261228-r2']
+    branches: ['kl/seasonal-interior-20261228']
   workflow_dispatch:
 permissions:
   contents: read
@@ -42,7 +42,7 @@ jobs:
               const w=document.documentElement.clientWidth;
               const bad=[];
               const greeting=document.querySelector('.ka-festival-greeting');
-              if(greeting&&window.__qaMode==='festival'&&document.documentElement.dataset.kaFestival!=='newyear')bad.push('New Year greeting missing');
+              if(greeting&&window.__qaMode==='festival'&&document.documentElement.dataset.kaFestival!==(window.__qaExpected||'newyear'))bad.push('New Year greeting missing');
               if(greeting&&window.__qaMode==='normal'&&document.documentElement.dataset.kaFestival)bad.push('Unexpected festival');
               if(document.documentElement.scrollWidth>w+2)bad.push('document width='+document.documentElement.scrollWidth+' > '+w);
               for(const e of document.querySelectorAll('button,a,h1,h2,h3,label,summary,input,select,[role="status"],.ka-festival-greeting')){
@@ -95,9 +95,47 @@ jobs:
             }catch(e){failures.push({label,error:String(e)});console.log('FAIL',label,String(e));}
             finally{await ctx.close();}
            }
+           if(process.env.TEST_MODE==='festival'&&repo==='drawing-library-m3-m5'){
+             const paletteDates=[['newyear','2027-01-01'],['children','2027-01-09'],['teacher','2027-01-16'],['chinese','2027-02-06'],['valentine','2027-02-14'],['songkran','2027-04-13'],['environment','2027-06-05'],['mother','2027-08-12'],['halloween','2027-10-31'],['loy','2027-11-13'],['father','2027-12-05'],['christmas','2027-12-25']];
+             const fs=require('node:fs'); fs.mkdirSync('theme-shots',{recursive:true});
+             for(const [width,height] of [[280,653],[390,844]]){
+               const ctx=await b.newContext({viewport:{width,height},screen:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1,serviceWorkers:'block'});
+               await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+               const p=await ctx.newPage();
+               await p.clock.setFixedTime(new Date('2027-06-15T05:00:00Z'));
+               await p.goto(base+'index.html',{waitUntil:'domcontentloaded'});
+               const normal=await p.evaluate(()=>{const c=s=>{const st=getComputedStyle(document.querySelector(s));return [st.backgroundColor,st.backgroundImage,st.borderColor,st.color]};return {stage:c('.stage'),paper:c('.paper'),library:c('.library'),toolbar:c('.toolbar')}});
+               for(const [id,date] of paletteDates){
+                 await p.clock.setFixedTime(new Date(date+'T05:00:00Z'));
+                 await p.goto(base+'index.html',{waitUntil:'domcontentloaded'}); await p.waitForTimeout(150);
+                 await p.evaluate(expected=>{window.__qaMode='festival';window.__qaExpected=expected},id);
+                 await inspect(p,engine+' '+id+' '+width);
+                 checks++;
+                 const result=await p.evaluate(()=>{
+                   const c=s=>{const st=getComputedStyle(document.querySelector(s));return [st.backgroundColor,st.backgroundImage,st.borderColor,st.color]};
+                   const lum=s=>{const a=s.match(/[\\d.]+/g).slice(0,3).map(n=>{n=+n/255;return n<=.04045?n/12.92:((n+.055)/1.055)**2.4});return .2126*a[0]+.7152*a[1]+.0722*a[2]};
+                   const contrast=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
+                   const grade=c('.grade[aria-pressed=true]'),badge=c('.ka-festival-greeting');
+                   return {stage:c('.stage'),paper:c('.paper'),library:c('.library'),toolbar:c('.toolbar'),gradeContrast:contrast(grade[0],grade[3]),badgeContrast:contrast(badge[0],badge[3])}
+                 });
+                 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+                 if(!same(result.stage,normal.stage)||!same(result.paper,normal.paper)||same(result.library,normal.library)||same(result.toolbar,normal.toolbar)||result.gradeContrast<4.5||result.badgeContrast<4.5){failures.push({id,width,result,normal});console.log('FAIL palette',id,width,JSON.stringify(result));}
+                 else console.log('PASS palette',id,width,JSON.stringify({gradeContrast:result.gradeContrast,badgeContrast:result.badgeContrast}));
+                 if(width===390)await p.screenshot({path:'theme-shots/'+engine+'-'+id+'.png',fullPage:false});
+               }
+               await ctx.close();
+             }
+           }
            }finally{await b.close();}
            console.log('TOTAL',JSON.stringify({engine,mode:process.env.TEST_MODE,checks,failures:failures.length}));
            if(failures.length){console.log(JSON.stringify(failures));process.exitCode=1;}
           }
           run().catch(e=>{console.error(e);process.exitCode=1;});
           NODE
+      - uses: actions/upload-artifact@v4
+        if: matrix.mode == 'festival' && always()
+        with:
+          name: seasonal-interior-${{ matrix.browser }}
+          path: theme-shots/*.png
+          retention-days: 7
+          if-no-files-found: ignore
