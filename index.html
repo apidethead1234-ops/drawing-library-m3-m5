@@ -111,7 +111,7 @@ button,a.btn{touch-action:manipulation}
 </style><style id="ka-festival-interior">
 /* Festive chrome only. Never tint the paper, canvas, stage or drawing tools. */
 @media screen {
-  html.ka-festival .library {border-color:var(--ka-festival-accent);box-shadow:var(--shadow),inset 0 2px 0 var(--ka-festival-accent)}
+  html.ka-festival .library {background:linear-gradient(180deg,var(--ka-festival-bg),#fff 75%);border-color:var(--ka-festival-accent);box-shadow:var(--shadow),inset 0 2px 0 var(--ka-festival-accent)}
   html.ka-festival .library h2 {color:var(--ka-festival-ink)}
   html.ka-festival .grade:not([aria-pressed=true]) {border-color:var(--ka-festival-accent)}
   html.ka-festival .grade[aria-pressed=true] {background:var(--ka-festival-bg);color:var(--ka-festival-ink);border-color:var(--ka-festival-ink);box-shadow:0 3px 10px #142c4210}
@@ -119,7 +119,8 @@ button,a.btn{touch-action:manipulation}
   html.ka-festival .list .item.selected {background:var(--ka-festival-bg);color:var(--ka-festival-ink);border-color:var(--ka-festival-ink)}
   html.ka-festival .list .item.selected .item-meta {color:var(--ka-festival-ink)}
   html.ka-festival .viewer:not(.expanded) {border-color:var(--ka-festival-accent)}
-  html.ka-festival .source-info {border-bottom-color:var(--ka-festival-accent)}
+  html.ka-festival .source-info {background:var(--ka-festival-bg);border-bottom-color:var(--ka-festival-accent)}
+  html.ka-festival .source-info .eyebrow {color:var(--ka-festival-ink)}
   html.ka-festival .toolbar {border-bottom-color:var(--ka-festival-accent);background:var(--ka-festival-bg)}
 }
 </style>
