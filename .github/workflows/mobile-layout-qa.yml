@@ -41,11 +41,14 @@ jobs:
             const result=await page.evaluate(()=>{
               const w=document.documentElement.clientWidth;
               const bad=[];
-              const greeting=document.querySelector('.ka-festival-greeting');
+              const greeting=document.querySelector('.ka-festival-art');
+              if(document.querySelector('.ka-festival-greeting')||greeting?.textContent.trim())bad.push('Greeting text must not exist');
+              if(greeting&&window.__qaMode==='festival'&&(!greeting.querySelector('svg')||greeting.hidden||greeting.dataset.festival!==document.documentElement.dataset.kaFestival))bad.push('Festival art missing');
+              if(greeting&&window.__qaMode==='normal'&&(!greeting.hidden||greeting.querySelector('svg')))bad.push('Festival art in normal state');
               if(greeting&&window.__qaMode==='festival'&&document.documentElement.dataset.kaFestival!==(window.__qaExpected||'newyear'))bad.push('New Year greeting missing');
               if(greeting&&window.__qaMode==='normal'&&document.documentElement.dataset.kaFestival)bad.push('Unexpected festival');
               if(document.documentElement.scrollWidth>w+2)bad.push('document width='+document.documentElement.scrollWidth+' > '+w);
-              for(const e of document.querySelectorAll('button,a,h1,h2,h3,label,summary,input,select,[role="status"],.ka-festival-greeting')){
+              for(const e of document.querySelectorAll('button,a,h1,h2,h3,label,summary,input,select,[role="status"],.ka-festival-art')){
                 if(!e.getClientRects().length||e.closest('[hidden]')||e.closest('dialog:not([open])')||e.closest('.stage,.surface'))continue;
                 const s=getComputedStyle(e),r=e.getBoundingClientRect();
                 if(s.visibility==='hidden'||r.width<2||r.height<2||r.bottom<0)continue;
@@ -64,7 +67,7 @@ jobs:
            const b=await engines[engine].launch({headless:true});
            try{
            for(const [width,height] of sizes){
-            const ctx=await b.newContext({viewport:{width,height},screen:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1,serviceWorkers:'block'});
+            const ctx=await b.newContext({viewport:{width,height},screen:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1,serviceWorkers:'block',timezoneId:'Asia/Bangkok'});
             await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
             await ctx.addInitScript(mode=>{window.__qaMode=mode;},process.env.TEST_MODE);
             const p=await ctx.newPage();
@@ -96,10 +99,10 @@ jobs:
             finally{await ctx.close();}
            }
            if(process.env.TEST_MODE==='festival'&&repo==='drawing-library-m3-m5'){
-             const paletteDates=[['newyear','2027-01-01'],['children','2027-01-09'],['teacher','2027-01-16'],['chinese','2027-02-06'],['valentine','2027-02-14'],['songkran','2027-04-13'],['environment','2027-06-05'],['mother','2027-08-12'],['halloween','2027-10-31'],['loy','2027-11-13'],['father','2027-12-05'],['christmas','2027-12-25']];
+             const paletteDates=[['newyear','2027-01-01'],['children','2027-01-09'],['teacher','2027-01-16'],['chinese','2027-02-06'],['valentine','2027-02-14'],['songkran','2027-04-13'],['environment','2027-06-05'],['mother','2027-08-12'],['halloween','2027-10-31'],['loy','2027-11-13'],['father','2027-12-05'],['christmas','2027-12-25'],['newyear','2028-01-01']];
              const fs=require('node:fs'); fs.mkdirSync('theme-shots',{recursive:true});
              for(const [width,height] of [[280,653],[390,844]]){
-               const ctx=await b.newContext({viewport:{width,height},screen:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1,serviceWorkers:'block'});
+               const ctx=await b.newContext({viewport:{width,height},screen:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1,serviceWorkers:'block',timezoneId:'Asia/Bangkok'});
                await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
                const p=await ctx.newPage();
                await p.clock.setFixedTime(new Date('2027-06-15T05:00:00Z'));
@@ -115,14 +118,22 @@ jobs:
                    const c=s=>{const st=getComputedStyle(document.querySelector(s));return [st.backgroundColor,st.backgroundImage,st.borderColor,st.color]};
                    const lum=s=>{const a=s.match(/[\\d.]+/g).slice(0,3).map(n=>{n=+n/255;return n<=.04045?n/12.92:((n+.055)/1.055)**2.4});return .2126*a[0]+.7152*a[1]+.0722*a[2]};
                    const contrast=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
-                   const grade=c('.grade[aria-pressed=true]'),badge=c('.ka-festival-greeting');
+                   const grade=c('.grade[aria-pressed=true]'),badge=c('.ka-festival-art');
                    return {stage:c('.stage'),paper:c('.paper'),library:c('.library'),toolbar:c('.toolbar'),gradeContrast:contrast(grade[0],grade[3]),badgeContrast:contrast(badge[0],badge[3])}
                  });
                  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
                  if(!same(result.stage,normal.stage)||!same(result.paper,normal.paper)||same(result.library,normal.library)||same(result.toolbar,normal.toolbar)||result.gradeContrast<4.5||result.badgeContrast<4.5){failures.push({id,width,result,normal});console.log('FAIL palette',id,width,JSON.stringify(result));}
                  else console.log('PASS palette',id,width,JSON.stringify({gradeContrast:result.gradeContrast,badgeContrast:result.badgeContrast}));
-                 if(width===390)await p.screenshot({path:'theme-shots/'+engine+'-'+id+'.png',fullPage:false});
+                 if(width===390)await p.screenshot({path:'theme-shots/'+engine+'-'+id+'-'+date+'.png',fullPage:false});
                }
+               await p.clock.setFixedTime(new Date('2028-01-20T05:00:00Z'));
+               await p.goto(base+'index.html',{waitUntil:'domcontentloaded'});
+               await p.evaluate(()=>{window.__qaMode='normal'});
+               await inspect(p,engine+' normal reset '+width);
+               checks++;
+               const reset=await p.evaluate(()=>{const c=s=>{const st=getComputedStyle(document.querySelector(s));return [st.backgroundColor,st.backgroundImage,st.borderColor,st.color]};return {stage:c('.stage'),paper:c('.paper'),library:c('.library'),toolbar:c('.toolbar')}});
+               if(JSON.stringify(reset)!==JSON.stringify(normal)){failures.push({reset,width,normal});console.log('FAIL normal reset',width)}
+               else console.log('PASS normal reset',width);
                await ctx.close();
              }
            }
