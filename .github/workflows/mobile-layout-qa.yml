@@ -116,7 +116,7 @@ jobs:
                  checks++;
                  const result=await p.evaluate(()=>{
                    const c=s=>{const st=getComputedStyle(document.querySelector(s));return [st.backgroundColor,st.backgroundImage,st.borderColor,st.color]};
-                   const lum=s=>{const a=s.match(/[\\d.]+/g).slice(0,3).map(n=>{n=+n/255;return n<=.04045?n/12.92:((n+.055)/1.055)**2.4});return .2126*a[0]+.7152*a[1]+.0722*a[2]};
+                   const lum=s=>{const a=s.match(/[0-9.]+/g).slice(0,3).map(n=>{n=+n/255;return n<=.04045?n/12.92:((n+.055)/1.055)**2.4});return .2126*a[0]+.7152*a[1]+.0722*a[2]};
                    const contrast=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
                    const grade=c('.grade[aria-pressed=true]'),badge=c('.ka-festival-art');
                    return {stage:c('.stage'),paper:c('.paper'),library:c('.library'),toolbar:c('.toolbar'),gradeContrast:contrast(grade[0],grade[3]),badgeContrast:contrast(badge[0],badge[3])}
