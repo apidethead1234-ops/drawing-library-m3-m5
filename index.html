@@ -19,7 +19,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{f
 button,a.btn{touch-action:manipulation}
 }
 @media screen and (max-width:480px){.top .brand{max-width:100%}.top .mode{max-width:100%;overflow-wrap:anywhere}.layout{padding-inline:max(10px,env(safe-area-inset-left,0px)) max(10px,env(safe-area-inset-right,0px))}.toolbar button{min-height:44px}}
-</style><script id="ka-season-motion">/* Kru Apidet | Festival motion 1.1 — rendered locally, no requests */
+</style><script id="ka-season-motion">/* Kru Apidet | Festival motion 1.2 — rendered locally, no requests */
 (function(){
 'use strict';
 const doc=document,root=doc.documentElement;
@@ -109,23 +109,9 @@ function mount(){
    oval(0,1,22,3,'#56ba7c');g.restore();
   }
  }
- function wish(t){
-  if(reduce.matches)return;
-  const phase=t%17.4;
-  if(phase>2.4)return;
-  const size=Math.min(27,Math.max(16,w*.045)),f=phase/2.4;
-  g.save();
-  g.font='italic bold '+size+'px Georgia, serif';
-  g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
-  g.globalAlpha=.94*Math.sin(Math.PI*f);
-  g.translate(w>620?w-155:w*.5,Math.min(h*.35,52)-f*42);
-  g.shadowColor='#ffaf28';g.shadowBlur=7;
-  g.strokeStyle='#68350e';g.lineWidth=2;g.strokeText('Happy New Year',0,0,w*.9);
-  g.fillStyle='#ffe7a0';g.fillText('Happy New Year',0,0,w*.9);g.restore();
- }
  function draw(t){
   g.clearRect(0,0,w,h);g.globalAlpha=1;
-  if(kind==='newyear'){burst(t+.72,0);burst(t+.54,1);if(w>620)burst(t+3.85,2);wish(t)}
+  if(kind==='newyear'){burst(t+.72,0);burst(t+.54,1);if(w>620)burst(t+3.85,2)}
   if(kind==='christmas')snow(t);
   if(kind==='chinese')lanterns(t);
   if(kind==='songkran')drops(t);
@@ -200,7 +186,7 @@ if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',mount,{onc
 <main class="layout"><aside id="library" class="panel library"><h2>เลือกคลังแบบ</h2><div class="grades" aria-label="ระดับชั้น"><button class="grade" data-grade="M3" aria-pressed="true"><strong>ม.3</strong><small>ง23102</small></button><button class="grade" data-grade="M5" aria-pressed="false"><strong>ม.5</strong><small>ง32102</small></button></div><label for="search" class="hint">ค้นหาชื่อแบบ / รหัสงาน</label><input id="search" class="filter" type="search" placeholder="เช่น DWG1" autocomplete="off"><label for="category" class="hint">หมวดหมู่</label><select id="category" class="filter" aria-label="หมวดหมู่"><option value="">ทุกหมวดหมู่</option></select><div class="filter-group"><label class="hint" for="fileType">ชนิดไฟล์<select id="fileType" class="filter"><option value="">ทุกชนิด</option><option value="PDF">PDF</option><option value="image">รูปภาพ</option></select></label><label class="hint" for="sortOrder">เรียงตาม<select id="sortOrder" class="filter"><option value="name">ชื่อแบบ</option><option value="recent">ล่าสุด</option><option value="size">ขนาดไฟล์</option></select></label></div><div class="count-row"><span id="count" role="status">กำลังเริ่มต้น…</span><div class="count-actions"><button id="resetFilters">ล้างตัวกรอง</button><button id="refresh">รีเฟรช</button></div></div><div class="freshness" id="freshness" aria-live="polite"></div><div class="list" id="list" aria-label="รายการแบบเขียน"></div><div id="notice" class="notice" role="status" hidden></div><div id="localActions" class="local-actions" hidden><input id="localFile" type="file" multiple accept="application/pdf,image/png,image/jpeg,image/webp,image/gif,.pdf,.png,.jpg,.jpeg,.webp,.gif" hidden><button id="importBtn" class="primary">+ เปิดไฟล์จากเครื่อง</button><button id="demoBtn">เปิดตัวอย่างทดสอบ</button><button id="clearLocal">ล้างไฟล์จากเครื่องในชั้นนี้</button><p class="hint">เลือกชั้นก่อนเพิ่มไฟล์ ไฟล์จะอยู่ในเครื่องชั่วคราวและไม่ถูกส่งออกจากอุปกรณ์</p></div></aside>
 <section id="viewer" class="viewer panel" aria-label="หน้าดูแบบ"><div class="source-info"><span id="eyebrow" class="eyebrow">แบบกระดาษ · ไม่ใช่โมเดล 3D</span><h2 id="detailTitle">เลือกแบบจากคลัง</h2><span id="metadata" class="metadata">รองรับ PDF และรูปภาพ</span></div><div class="toolbar" aria-label="เครื่องมือดูแบบ"><div class="toolgroup"><button id="zoomOut" title="ย่อ" aria-label="ย่อ">−</button><span id="zoomLabel" class="zoom-label">100%</span><button id="zoomIn" title="ขยาย" aria-label="ขยาย">+</button><button id="rotate" aria-label="หมุน 90 องศา">หมุน 90°</button><button id="fit">พอดีจอ</button></div><div class="toolgroup"><button id="contrast" aria-pressed="false">คมชัด</button><button id="grid" aria-pressed="false">เส้นตาราง</button></div><div class="spacer"></div><button id="expand" class="primary" aria-pressed="false">เต็มจอ</button></div>
 <div class="stage" id="stage" tabindex="0" aria-label="พื้นที่ดูแบบ: ลากเลื่อนหรือซูมด้วยสองนิ้ว"><div class="surface"><img id="image" class="paper" alt="แผ่นแบบเขียน" draggable="false" hidden><canvas id="canvas" class="paper" hidden aria-label="หน้าเอกสาร PDF"></canvas></div><div id="gridOverlay" class="grid" hidden></div><div id="stageMessage" class="stage-message" role="status"><span class="big">▤</span><strong>เลือกแผ่นแบบเพื่อเริ่มต้น</strong><p>ใช้เครื่องมือขยาย หมุน และดูรายละเอียดบนกระดาษ</p></div></div>
-<div class="bottom"><div id="pdfControls" class="page-controls" hidden><button id="prevPage" aria-label="หน้าก่อนหน้า">‹</button><label for="pageNum">หน้า</label><input id="pageNum" type="number" min="1" value="1" inputmode="numeric" aria-label="เลขหน้า"><span id="pageTotal">/ 1</span><button id="nextPage" aria-label="หน้าถัดไป">›</button></div><span id="viewerHint">ลากเพื่อเลื่อน • ใช้สองนิ้วหรือลูกกลิ้งเพื่อซูม</span><div class="download"><button id="retryFile" hidden>ลองใหม่</button><button id="download" disabled>เปิด/บันทึกไฟล์</button><button id="backList" class="mobile-back">กลับรายการ</button></div></div></section></main><footer class="footer">Copyright by Kru Apidet · v2.1.6 · คลังสื่อแยกต่างหาก</footer>
+<div class="bottom"><div id="pdfControls" class="page-controls" hidden><button id="prevPage" aria-label="หน้าก่อนหน้า">‹</button><label for="pageNum">หน้า</label><input id="pageNum" type="number" min="1" value="1" inputmode="numeric" aria-label="เลขหน้า"><span id="pageTotal">/ 1</span><button id="nextPage" aria-label="หน้าถัดไป">›</button></div><span id="viewerHint">ลากเพื่อเลื่อน • ใช้สองนิ้วหรือลูกกลิ้งเพื่อซูม</span><div class="download"><button id="retryFile" hidden>ลองใหม่</button><button id="download" disabled>เปิด/บันทึกไฟล์</button><button id="backList" class="mobile-back">กลับรายการ</button></div></div></section></main><footer class="footer">Copyright by Kru Apidet · v2.1.7 · คลังสื่อแยกต่างหาก</footer>
 <script>const STANDALONE=false;const DEMO={};const CATALOG=[{"id":"DWG1.pdf","title":"DWG1","name":"DWG1.pdf","kind":"PDF","category":"DWG1–DWG8","size":2672921,"rev":"7a09f0193632","pages":64,"updated":"20/12/2569"},{"id":"DWG2-Part-1.pdf","title":"DWG2 ตอน 1","name":"DWG2-Part-1.pdf","kind":"PDF","category":"DWG1–DWG8","size":2845805,"rev":"b99f9a585125","pages":62,"updated":"20/12/2569"},{"id":"DWG2-Part-2.pdf","title":"DWG2 ตอน 2","name":"DWG2-Part-2.pdf","kind":"PDF","category":"DWG1–DWG8","size":2502098,"rev":"3f26aa1762ec","pages":51,"updated":"20/12/2569"},{"id":"DWG3.pdf","title":"DWG3","name":"DWG3.pdf","kind":"PDF","category":"DWG1–DWG8","size":4516898,"rev":"7dc2e93d7ea0","pages":76,"updated":"20/12/2569"},{"id":"DWG4.pdf","title":"DWG4","name":"DWG4.pdf","kind":"PDF","category":"DWG1–DWG8","size":2763027,"rev":"20e24f769b52","pages":60,"updated":"20/12/2569"},{"id":"DWG5.pdf","title":"DWG5","name":"DWG5.pdf","kind":"PDF","category":"DWG1–DWG8","size":2078596,"rev":"4e6295ae6d6b","pages":49,"updated":"20/12/2569"},{"id":"DWG6.pdf","title":"DWG6","name":"DWG6.pdf","kind":"PDF","category":"DWG1–DWG8","size":1846375,"rev":"ee4203533e64","pages":43,"updated":"20/12/2569"},{"id":"DWG7.pdf","title":"DWG7","name":"DWG7.pdf","kind":"PDF","category":"DWG1–DWG8","size":1790044,"rev":"fed7f30c3912","pages":38,"updated":"20/12/2569"},{"id":"DWG8.pdf","title":"DWG8","name":"DWG8.pdf","kind":"PDF","category":"DWG1–DWG8","size":3063572,"rev":"0eda6e05fba5","pages":67,"updated":"20/12/2569"}];</script>
 <script>
 'use strict';
