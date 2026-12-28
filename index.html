@@ -22,47 +22,36 @@ button,a.btn{touch-action:manipulation}
 </style><script id="ka-festival-clock">/* Kru Apidet • Seasonal UI calendar. Local-only, no student data or network. */
 (function (root) {
   'use strict';
+  // Kru Apidet • Major festivals only. Use Thailand time on all devices.
   const PALETTES = {
-    newyear:['#fff1cb','#604015','#d9aa49'], children:['#e1f5ff','#18466f','#459ccc'],
-    teacher:['#e8eefc','#263e85','#7c92cc'], chinese:['#ffebe9','#8a2226','#d95b50'],
-    valentine:['#fce9f1','#8a285b','#d680aa'], songkran:['#dcf5f8','#135570','#42b7d1'],
-    environment:['#e1f4e5','#245d39','#79b785'], mother:['#e2efff','#19497a','#6ba9e4'],
-    halloween:['#ffedda','#793e19','#e2954f'], loy:['#f3e8ff','#513478','#b58bdc'],
-    father:['#fff5d6','#69571d','#c9ac4b'], christmas:['#e6f3e8','#285c38','#6d9c78']
+    newyear:['#fff1cb','#604015','#d9aa49'],
+    chinese:['#ffebe9','#8a2226','#d95b50'],
+    songkran:['#dcf5f8','#135570','#42b7d1'],
+    loy:['#f3e8ff','#513478','#b58bdc'],
+    christmas:['#e6f3e8','#285c38','#6d9c78']
   };
   const LOY = {2026:24,2027:13,2028:1,2029:20,2030:9,2031:28,2032:17,2033:6,2034:25,2035:15,2036:3};
   const CNY={2026:[2,17],2027:[2,6],2028:[1,26],2029:[2,13],2030:[2,3],2031:[1,23],2032:[2,11],2033:[1,31],2034:[2,19],2035:[2,8],2036:[1,28]};
-  // Thai lunar dates are forecast estimates, reviewed through 2036 for Loy Krathong.
-  // Outside the known table, do not guess.
   function selectFestival(now) {
     const date = new Date(now + 7*60*60*1000);
     const year=date.getUTCFullYear(), month=date.getUTCMonth()+1, day=date.getUTCDate();
     const md=month*100+day;
-    let id='', title='';
-    const choose=(key,label)=>{id=key;title=label};
-    if (md>=1228 || md<=110) choose('newyear','สวัสดีปีใหม่ '+(year+543+(month===12?1:0)));
-    else if (md>=1223&&md<=1225) choose('christmas','สุขสันต์วันคริสต์มาส');
-    else if (md===116) choose('teacher','วันครู');
-    
-    else if (md>=212&&md<=214) choose('valentine','สุขสันต์วันแห่งความรัก');
-    else if (md>=411&&md<=416) choose('songkran','สุขสันต์วันสงกรานต์');
-    else if (md===605) choose('environment','วันสิ่งแวดล้อมโลก');
-    else if (md===812) choose('mother','วันแม่แห่งชาติ');
-    else if (md>=1029&&md<=1031) choose('halloween','สุขสันต์วันฮาโลวีน');
-    else if (month===11&&LOY[year]!==undefined&&Math.abs(day-LOY[year])<=1) choose('loy','สุขสันต์วันลอยกระทง');
-    else if (md===1205) choose('father','วันพ่อแห่งชาติ');
-    if (month===1&&day>=8&&day<=14&&date.getUTCDay()===6) choose('children','สุขสันต์วันเด็ก');
-    // Published Chinese New Year dates avoid browser lunar-calendar edge cases.
+    let id='';
+    if (md>=1228 || md<=110) id='newyear';
+    else if (md>=411 && md<=416) id='songkran';
+    else if (month===11 && LOY[year]!==undefined && Math.abs(day-LOY[year])<=1) id='loy';
+    else if (md>=1223 && md<=1225) id='christmas';
     if (CNY[year]) {
-      const [m,d]=CNY[year], diff=(Date.UTC(year,month-1,day)-Date.UTC(year,m-1,d))/86400000;
-      if (diff>=-1&&diff<=2) choose('chinese','สุขสันต์วันตรุษจีน');
+      const [m,d]=CNY[year];
+      const diff=(Date.UTC(year,month-1,day)-Date.UTC(year,m-1,d))/86400000;
+      if (diff>=-1 && diff<=2) id='chinese';
     }
-    return id?{id,title,colors:PALETTES[id]}:null;
+    return id?{id,colors:PALETTES[id]}:null;
   }
   if (typeof module==='object'&&module.exports) module.exports={selectFestival};
   if (!root || !root.document) return;
   const doc=root.document;
-  const ART={"newyear":"<path d=\"M12 2v6m0 8v6M2 12h6m8 0h6M4.9 4.9l4.2 4.2m5.8 5.8 4.2 4.2M19.1 4.9l-4.2 4.2m-5.8 5.8-4.2 4.2\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\" fill=\"currentColor\"/>","children":"<path d=\"m12 2 8 8-8 7-8-7 8-8Zm0 15v4l-3-1 4 3\"/><path d=\"M12 2v15M4 10h16\"/>","teacher":"<path d=\"M12 5c-3-2-7-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-3-1-7-1-10 1Z M12 5v15\"/><path d=\"M5 8h4m-4 4h4m6-4h4m-4 4h4\"/>","chinese":"<path d=\"M8 4h8M9 2h6M6 6c-6 5-4 13 6 13S24 11 18 6ZM10 20v2m4-2v2M12 6v13M8 7c-2 4-2 7 0 11m8-11c2 4 2 7 0 11\"/>","valentine":"<path d=\"M12 21 3 12C-2 5 7 0 12 7c5-7 14-2 9 5Z\" fill=\"currentColor\"/>","songkran":"<path d=\"M12 2c-2 4-6 8-6 12a6 6 0 0 0 12 0c0-4-4-8-6-12Z\"/><path d=\"m3 8-2 2m20-2 2 2M3 18l-2 2m20-2 2 2\"/><circle cx=\"12\" cy=\"15\" r=\"2\" fill=\"currentColor\"/>","environment":"<path d=\"M20 3C6 3 3 7 4 14c1 7 14 7 16-11Z M4 20 16 7m-5 5 1 5\"/>","mother":"<circle cx=\"12\" cy=\"12\" r=\"3\" fill=\"currentColor\"/><path d=\"M12 9c-6-9-10 0-3 3-9 6 0 10 3 3 6 9 10 0 3-3 9-6 0-10-3-3Z\"/>","halloween":"<path d=\"M12 5c2-5 5-3 5-1M12 6C-3-1-1 22 12 21c13 1 15-22 0-15Z\"/><path d=\"m7 10-2 3h4Zm10 0-2 3h4Zm-10 7 5 2 5-2\" fill=\"currentColor\"/>","loy":"<path d=\"M2 16h20l-4 5H6Zm2 0 3-5 5 5 5-5 3 5M12 4v8m-4-5 4-3 4 3\"/><path d=\"M12 1c2 2 2 4 0 5-2-1-2-3 0-5Z\" fill=\"currentColor\"/>","father":"<path d=\"m3 7 5 4 4-7 4 7 5-4-2 12H5ZM5 16h14\"/><circle cx=\"12\" cy=\"4\" r=\"1.5\" fill=\"currentColor\"/>","christmas":"<path d=\"m12 2 5 7h-3l5 6h-4l6 5H3l6-5H5l5-6H7Zm0 18v3\" fill=\"currentColor\"/>"};
+  const ART={"newyear":"<path d=\"M12 2v6m0 8v6M2 12h6m8 0h6M4.9 4.9l4.2 4.2m5.8 5.8 4.2 4.2M19.1 4.9l-4.2 4.2m-5.8 5.8-4.2 4.2\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\" fill=\"currentColor\"/>","chinese":"<path d=\"M8 4h8M9 2h6M6 6c-6 5-4 13 6 13S24 11 18 6ZM10 20v2m4-2v2M12 6v13M8 7c-2 4-2 7 0 11m8-11c2 4 2 7 0 11\"/>","songkran":"<path d=\"M12 2c-2 4-6 8-6 12a6 6 0 0 0 12 0c0-4-4-8-6-12Z\"/><path d=\"m3 8-2 2m20-2 2 2M3 18l-2 2m20-2 2 2\"/><circle cx=\"12\" cy=\"15\" r=\"2\" fill=\"currentColor\"/>","loy":"<path d=\"M2 16h20l-4 5H6Zm2 0 3-5 5 5 5-5 3 5M12 4v8m-4-5 4-3 4 3\"/><path d=\"M12 1c2 2 2 4 0 5-2-1-2-3 0-5Z\" fill=\"currentColor\"/>","christmas":"<path d=\"m12 2 5 7h-3l5 6h-4l6 5H3l6-5H5l5-6H7Zm0 18v3\" fill=\"currentColor\"/>"};
   let last='';
   function refresh(){
     const event=selectFestival(Date.now());
@@ -135,7 +124,7 @@ button,a.btn{touch-action:manipulation}
 <main class="layout"><aside id="library" class="panel library"><h2>เลือกคลังแบบ</h2><div class="grades" aria-label="ระดับชั้น"><button class="grade" data-grade="M3" aria-pressed="true"><strong>ม.3</strong><small>ง23102</small></button><button class="grade" data-grade="M5" aria-pressed="false"><strong>ม.5</strong><small>ง32102</small></button></div><label for="search" class="hint">ค้นหาชื่อแบบ / รหัสงาน</label><input id="search" class="filter" type="search" placeholder="เช่น DWG1" autocomplete="off"><label for="category" class="hint">หมวดหมู่</label><select id="category" class="filter" aria-label="หมวดหมู่"><option value="">ทุกหมวดหมู่</option></select><div class="filter-group"><label class="hint" for="fileType">ชนิดไฟล์<select id="fileType" class="filter"><option value="">ทุกชนิด</option><option value="PDF">PDF</option><option value="image">รูปภาพ</option></select></label><label class="hint" for="sortOrder">เรียงตาม<select id="sortOrder" class="filter"><option value="name">ชื่อแบบ</option><option value="recent">ล่าสุด</option><option value="size">ขนาดไฟล์</option></select></label></div><div class="count-row"><span id="count" role="status">กำลังเริ่มต้น…</span><div class="count-actions"><button id="resetFilters">ล้างตัวกรอง</button><button id="refresh">รีเฟรช</button></div></div><div class="freshness" id="freshness" aria-live="polite"></div><div class="list" id="list" aria-label="รายการแบบเขียน"></div><div id="notice" class="notice" role="status" hidden></div><div id="localActions" class="local-actions" hidden><input id="localFile" type="file" multiple accept="application/pdf,image/png,image/jpeg,image/webp,image/gif,.pdf,.png,.jpg,.jpeg,.webp,.gif" hidden><button id="importBtn" class="primary">+ เปิดไฟล์จากเครื่อง</button><button id="demoBtn">เปิดตัวอย่างทดสอบ</button><button id="clearLocal">ล้างไฟล์จากเครื่องในชั้นนี้</button><p class="hint">เลือกชั้นก่อนเพิ่มไฟล์ ไฟล์จะอยู่ในเครื่องชั่วคราวและไม่ถูกส่งออกจากอุปกรณ์</p></div></aside>
 <section id="viewer" class="viewer panel" aria-label="หน้าดูแบบ"><div class="source-info"><span id="eyebrow" class="eyebrow">แบบกระดาษ · ไม่ใช่โมเดล 3D</span><h2 id="detailTitle">เลือกแบบจากคลัง</h2><span id="metadata" class="metadata">รองรับ PDF และรูปภาพ</span></div><div class="toolbar" aria-label="เครื่องมือดูแบบ"><div class="toolgroup"><button id="zoomOut" title="ย่อ" aria-label="ย่อ">−</button><span id="zoomLabel" class="zoom-label">100%</span><button id="zoomIn" title="ขยาย" aria-label="ขยาย">+</button><button id="rotate" aria-label="หมุน 90 องศา">หมุน 90°</button><button id="fit">พอดีจอ</button></div><div class="toolgroup"><button id="contrast" aria-pressed="false">คมชัด</button><button id="grid" aria-pressed="false">เส้นตาราง</button></div><div class="spacer"></div><button id="expand" class="primary" aria-pressed="false">เต็มจอ</button></div>
 <div class="stage" id="stage" tabindex="0" aria-label="พื้นที่ดูแบบ: ลากเลื่อนหรือซูมด้วยสองนิ้ว"><div class="surface"><img id="image" class="paper" alt="แผ่นแบบเขียน" draggable="false" hidden><canvas id="canvas" class="paper" hidden aria-label="หน้าเอกสาร PDF"></canvas></div><div id="gridOverlay" class="grid" hidden></div><div id="stageMessage" class="stage-message" role="status"><span class="big">▤</span><strong>เลือกแผ่นแบบเพื่อเริ่มต้น</strong><p>ใช้เครื่องมือขยาย หมุน และดูรายละเอียดบนกระดาษ</p></div></div>
-<div class="bottom"><div id="pdfControls" class="page-controls" hidden><button id="prevPage" aria-label="หน้าก่อนหน้า">‹</button><label for="pageNum">หน้า</label><input id="pageNum" type="number" min="1" value="1" inputmode="numeric" aria-label="เลขหน้า"><span id="pageTotal">/ 1</span><button id="nextPage" aria-label="หน้าถัดไป">›</button></div><span id="viewerHint">ลากเพื่อเลื่อน • ใช้สองนิ้วหรือลูกกลิ้งเพื่อซูม</span><div class="download"><button id="retryFile" hidden>ลองใหม่</button><button id="download" disabled>เปิด/บันทึกไฟล์</button><button id="backList" class="mobile-back">กลับรายการ</button></div></div></section></main><footer class="footer">Copyright by Kru Apidet · v2.1.3 · คลังสื่อแยกต่างหาก</footer>
+<div class="bottom"><div id="pdfControls" class="page-controls" hidden><button id="prevPage" aria-label="หน้าก่อนหน้า">‹</button><label for="pageNum">หน้า</label><input id="pageNum" type="number" min="1" value="1" inputmode="numeric" aria-label="เลขหน้า"><span id="pageTotal">/ 1</span><button id="nextPage" aria-label="หน้าถัดไป">›</button></div><span id="viewerHint">ลากเพื่อเลื่อน • ใช้สองนิ้วหรือลูกกลิ้งเพื่อซูม</span><div class="download"><button id="retryFile" hidden>ลองใหม่</button><button id="download" disabled>เปิด/บันทึกไฟล์</button><button id="backList" class="mobile-back">กลับรายการ</button></div></div></section></main><footer class="footer">Copyright by Kru Apidet · v2.1.4 · คลังสื่อแยกต่างหาก</footer>
 <script>const STANDALONE=false;const DEMO={};const CATALOG=[{"id":"DWG1.pdf","title":"DWG1","name":"DWG1.pdf","kind":"PDF","category":"DWG1–DWG8","size":2672921,"rev":"7a09f0193632","pages":64,"updated":"20/12/2569"},{"id":"DWG2-Part-1.pdf","title":"DWG2 ตอน 1","name":"DWG2-Part-1.pdf","kind":"PDF","category":"DWG1–DWG8","size":2845805,"rev":"b99f9a585125","pages":62,"updated":"20/12/2569"},{"id":"DWG2-Part-2.pdf","title":"DWG2 ตอน 2","name":"DWG2-Part-2.pdf","kind":"PDF","category":"DWG1–DWG8","size":2502098,"rev":"3f26aa1762ec","pages":51,"updated":"20/12/2569"},{"id":"DWG3.pdf","title":"DWG3","name":"DWG3.pdf","kind":"PDF","category":"DWG1–DWG8","size":4516898,"rev":"7dc2e93d7ea0","pages":76,"updated":"20/12/2569"},{"id":"DWG4.pdf","title":"DWG4","name":"DWG4.pdf","kind":"PDF","category":"DWG1–DWG8","size":2763027,"rev":"20e24f769b52","pages":60,"updated":"20/12/2569"},{"id":"DWG5.pdf","title":"DWG5","name":"DWG5.pdf","kind":"PDF","category":"DWG1–DWG8","size":2078596,"rev":"4e6295ae6d6b","pages":49,"updated":"20/12/2569"},{"id":"DWG6.pdf","title":"DWG6","name":"DWG6.pdf","kind":"PDF","category":"DWG1–DWG8","size":1846375,"rev":"ee4203533e64","pages":43,"updated":"20/12/2569"},{"id":"DWG7.pdf","title":"DWG7","name":"DWG7.pdf","kind":"PDF","category":"DWG1–DWG8","size":1790044,"rev":"fed7f30c3912","pages":38,"updated":"20/12/2569"},{"id":"DWG8.pdf","title":"DWG8","name":"DWG8.pdf","kind":"PDF","category":"DWG1–DWG8","size":3063572,"rev":"0eda6e05fba5","pages":67,"updated":"20/12/2569"}];</script>
 <script>
 'use strict';
